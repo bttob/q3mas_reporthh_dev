@@ -1,0 +1,18 @@
+{
+  "name": "Q3+ Report - Reporte Horas Hombre",
+  "short_name": "Q3+ Report",
+  "description": "Formulario de Reporte de Horas Hombre - Offline First PWA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1923",
+  "theme_color": "#1a2332",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='%231a2332'/><text x='96' y='120' text-anchor='middle' font-size='80' font-family='sans-serif' font-weight='bold' fill='%23e87b35'>Q3</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

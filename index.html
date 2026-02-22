@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a2332">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>Q3+ Report</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   CSS RESET & VARIABLES
+   ═══════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-primary: #0f1923;
+  --bg-secondary: #1a2836;
+  --bg-card: #1e3044;
+  --bg-input: #162535;
+  --bg-header: #1a2332;
+  --text-primary: #e8edf2;
+  --text-secondary: #8a9bb5;
+  --text-muted: #5a6f88;
+  --accent: #e87b35;
+  --accent-hover: #f0923e;
+  --accent-glow: rgba(232, 123, 53, 0.15);
+  --success: #34c759;
+  --danger: #ff3b5c;
+  --danger-bg: rgba(255, 59, 92, 0.12);
+  --border: #2a3f54;
+  --border-light: #1e3348;
+  --highlight-row: rgba(232, 123, 53, 0.06);
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  --transition: 0.2s ease;
+  --font: 'DM Sans', -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+html { font-size: 14px; }
+body {
+  font-family: var(--font);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════════════════
+   HEADER
+   ═══════════════════════════════════════════════════════ */
+.app-header {
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn-back {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 6px;
+  border-radius: 6px;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+}
+.btn-back:hover { color: var(--text-primary); background: var(--bg-card); }
+
+.logo {
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.5px;
+}
+.logo span { color: var(--accent); }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sync-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.sync-status.online { background: rgba(52, 199, 89, 0.12); color: var(--success); }
+.sync-status.offline { background: rgba(255, 59, 92, 0.12); color: var(--danger); }
+.sync-status .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.user-badge {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-logout {
+  background: var(--danger);
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-logout:hover { filter: brightness(1.1); }
+
+/* ═══════════════════════════════════════════════════════
+   MAIN LAYOUT
+   ═══════════════════════════════════════════════════════ */
+.main-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.page-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   PROJECT INFO CARD
+   ═══════════════════════════════════════════════════════ */
+.info-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 22px;
+  margin-bottom: 20px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+
+.info-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.info-label {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.info-value {
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+/* ═══════════════════════════════════════════════════════
+   FORM CONTROLS ROW
+   ═══════════════════════════════════════════════════════ */
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+  align-items: flex-end;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.form-group label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.form-group input, .form-group select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  transition: var(--transition);
+  min-width: 140px;
+}
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* ═══════════════════════════════════════════════════════
+   STATS BOXES
+   ═══════════════════════════════════════════════════════ */
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  min-width: 150px;
+  flex: 1;
+}
+.stat-box.highlight {
+  background: var(--bg-card);
+  border-color: var(--accent);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+.stat-box.danger-highlight {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+}
+.stat-box .stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.stat-box .stat-value {
+  font-family: var(--mono);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.stat-box.highlight .stat-value { color: var(--accent); }
+.stat-box.danger-highlight .stat-value { color: var(--danger); }
+
+/* ═══════════════════════════════════════════════════════
+   DATA TABLE
+   ═══════════════════════════════════════════════════════ */
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1000px;
+}
+
+thead th {
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 2px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  white-space: nowrap;
+}
+
+tbody tr {
+  border-bottom: 1px solid var(--border-light);
+  transition: background var(--transition);
+}
+tbody tr:hover { background: var(--highlight-row); }
+tbody tr:last-child { border-bottom: none; }
+
+td {
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  vertical-align: middle;
+}
+
+td.col-checkbox { width: 40px; text-align: center; }
+td.col-rol { width: 80px; font-family: var(--mono); font-size: 0.8rem; color: var(--text-secondary); }
+td.col-nombre { min-width: 200px; }
+td.col-cargo { min-width: 130px; }
+td.col-ccosto { min-width: 180px; }
+td.col-hh { width: 65px; text-align: center; }
+td.col-tipo { width: 90px; }
+td.col-obs { width: 50px; text-align: center; }
+td.col-delete { width: 40px; text-align: center; }
+
+td select, td input[type="number"], td input[type="text"] {
+  background: var(--bg-input);
+  border: 1px solid transparent;
+  color: var(--text-primary);
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-family: var(--font);
+  font-size: 0.82rem;
+  width: 100%;
+  transition: var(--transition);
+}
+td input[type="number"] {
+  font-family: var(--mono);
+  text-align: center;
+  width: 55px;
+}
+td select, td input[type="number"], td input[type="text"] {
+  border-color: transparent;
+}
+td select:focus, td input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bg-card);
+}
+
+.btn-delete {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 4px;
+  border-radius: 4px;
+  transition: var(--transition);
+}
+.btn-delete:hover { color: var(--danger); background: var(--danger-bg); }
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* ═══════════════════════════════════════════════════════
+   ACTION BAR
+   ═══════════════════════════════════════════════════════ */
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn {
+  padding: 10px 22px;
+  border-radius: var(--radius);
+  font-family: var(--font);
+  font-weight: 600;
+  font-size: 0.85rem;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 12px var(--accent-glow); }
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--accent); }
+.btn-success {
+  background: var(--success);
+  color: white;
+}
+.btn-success:hover { filter: brightness(1.1); }
+.btn-danger-outline {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+.btn-danger-outline:hover { background: var(--danger-bg); }
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   TOAST / NOTIFICATIONS
+   ═══════════════════════════════════════════════════════ */
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: white;
+  box-shadow: var(--shadow);
+  animation: toastIn 0.3s ease;
+  max-width: 360px;
+}
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.info { background: var(--accent); }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   SYNC QUEUE BADGE
+   ═══════════════════════════════════════════════════════ */
+.sync-badge {
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-sync {
+  position: relative;
+}
+
+/* ═══════════════════════════════════════════════════════
+   VIEWS / SCREENS
+   ═══════════════════════════════════════════════════════ */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ═══════════════════════════════════════════════════════
+   REPORTS LIST
+   ═══════════════════════════════════════════════════════ */
+.report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.report-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.report-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-card);
+}
+.report-card .rc-left { display: flex; flex-direction: column; gap: 4px; }
+.report-card .rc-title { font-weight: 600; font-size: 0.95rem; }
+.report-card .rc-meta { font-size: 0.78rem; color: var(--text-muted); }
+.report-card .rc-right { display: flex; align-items: center; gap: 10px; }
+.report-card .rc-status {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.rc-status.draft { background: rgba(138, 155, 181, 0.15); color: var(--text-secondary); }
+.rc-status.pending { background: rgba(232, 123, 53, 0.15); color: var(--accent); }
+.rc-status.synced { background: rgba(52, 199, 89, 0.12); color: var(--success); }
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  html { font-size: 13px; }
+  .main-content { padding: 14px; }
+  .info-grid { grid-template-columns: 1fr; }
+  .stats-row { flex-direction: column; }
+  .stat-box { min-width: unset; }
+  .controls-row { flex-direction: column; }
+  .form-group input, .form-group select { min-width: unset; width: 100%; }
+  .user-badge { display: none; }
+  .action-bar { flex-direction: column; }
+  .action-bar .btn { width: 100%; justify-content: center; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   LOADING OVERLAY
+   ═══════════════════════════════════════════════════════ */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 25, 35, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  backdrop-filter: blur(4px);
+}
+.loading-overlay.hidden { display: none; }
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Install prompt */
+.install-prompt {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 500;
+  box-shadow: var(--shadow);
+}
+.install-prompt.show { display: flex; }
+.install-prompt p { font-size: 0.85rem; }
+.install-prompt .btn-close-prompt {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     HEADER
+     ═══════════════════════════════════════════════════ -->
+<header class="app-header">
+  <div class="header-left">
+    <button class="btn-back" id="btnBack" style="display:none" onclick="navigateTo('list')">← Volver</button>
+    <div class="logo">Q3<span>+</span> Report</div>
+  </div>
+  <div class="header-right">
+    <div class="sync-status" id="syncStatus">
+      <div class="dot"></div>
+      <span id="syncLabel">Online</span>
+    </div>
+    <button class="btn btn-secondary btn-sync" id="btnSync" onclick="syncAll()">
+      ↻ Sincronizar <span class="sync-badge" id="syncBadge" style="display:none">0</span>
+    </button>
+    <span class="user-badge" id="userBadge">Capataz</span>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: REPORTS LIST
+     ═══════════════════════════════════════════════════ -->
+<div class="screen active" id="screenList">
+  <div class="main-content">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div>
+        <h1 class="page-title">Reportes Horas Hombre</h1>
+        <p class="page-subtitle">Lista de reportes guardados</p>
+      </div>
+      <button class="btn btn-primary" onclick="createNewReport()">+ Nuevo Reporte</button>
+    </div>
+    <div class="report-list" id="reportList">
+      <p style="color:var(--text-muted);text-align:center;padding:40px 0;">No hay reportes aún. Crea uno nuevo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: REPORT FORM
+     ═══════════════════════════════════════════════════ -->
+<div class="screen" id="screenForm">
+  <div class="main-content">
+    <h1 class="page-title">Formulario Reporte Horas Hombre</h1>
+    <p class="page-subtitle">Formato Cuadrilla – Vista Capataz</p>
+
+    <!-- Project Info -->
+    <div class="info-card">
+      <div class="info-grid">
+        <div class="info-row"><span class="info-label">Proyecto:</span><span class="info-value" id="infoProyecto">–</span></div>
+        <div class="info-row"><span class="info-label">Contrato:</span><span class="info-value" id="infoContrato">–</span></div>
+        <div class="info-row"><span class="info-label">Contratista:</span><span class="info-value" id="infoContratista">–</span></div>
+        <div class="info-row"><span class="info-label">Especialidad:</span><span class="info-value" id="infoEspecialidad">–</span></div>
+        <div class="info-row"><span class="info-label">Supervisor:</span><span class="info-value" id="infoSupervisor">–</span></div>
+      </div>
+    </div>
+
+    <!-- Date & Report No -->
+    <div class="controls-row">
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" id="inputFecha">
+      </div>
+      <div class="form-group">
+        <label>N° Reporte</label>
+        <input type="text" id="inputNroReporte" readonly style="background:var(--bg-card)">
+      </div>
+      <div class="form-group">
+        <label>Contrato</label>
+        <select id="selectContrato" onchange="onContratoChange()">
+          <option value="">Seleccionar...</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Time Controls & Stats -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">Hora Inicio</div>
+        <input type="time" id="inputHoraInicio" value="07:00" onchange="calcHorasTN()"
+          style="background:transparent;border:none;color:var(--text-primary);font-family:var(--mono);font-size:1.4rem;width:100%;padding:0;">
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Hora Cierre</div>
+        <input type="time" id="inputHoraCierre" value="19:00" onchange="calcHorasTN()"
+          style="background:transparent;border:none;color:var(--text-primary);font-family:var(--mono);font-size:1.4rem;width:100%;padding:0;">
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Horas T.N.</div>
+        <div class="stat-value" id="statHorasTN">12.0 hrs</div>
+      </div>
+      <div class="stat-box highlight">
+        <div class="stat-label">HH Total Reportada</div>
+        <div class="stat-value" id="statHHTotal">0</div>
+      </div>
+      <div class="stat-box danger-highlight">
+        <div class="stat-label">HH Total I/R</div>
+        <div class="stat-value" id="statHHIR">0</div>
+      </div>
+    </div>
+
+    <!-- Workers Table -->
+    <div class="table-wrapper">
+      <table id="workersTable">
+        <thead>
+          <tr>
+            <th style="width:40px"><input type="checkbox" id="checkAll" onchange="toggleAll()"></th>
+            <th>ROL</th>
+            <th>NOMBRE COMPLETO</th>
+            <th>CARGO</th>
+            <th>C.COSTO</th>
+            <th>HH TN</th>
+            <th>HH ST</th>
+            <th>HH I/R</th>
+            <th>TIPO I/R</th>
+            <th>OBS</th>
+            <th style="width:40px"></th>
+          </tr>
+        </thead>
+        <tbody id="workersBody">
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="addWorkerRow()">+ Agregar Trabajador</button>
+        <button class="btn btn-danger-outline" onclick="removeSelected()">Eliminar Seleccionados</button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="saveReport('borrador')">💾 Guardar Borrador</button>
+        <button class="btn btn-success" onclick="saveReport('pendiente')">✓ Guardar y Enviar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- INSTALL PROMPT -->
+<div class="install-prompt" id="installPrompt">
+  <p>📱 Instala Q3+ Report para uso offline</p>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-primary" id="btnInstall" onclick="installApp()">Instalar</button>
+    <button class="btn-close-prompt" onclick="document.getElementById('installPrompt').classList.remove('show')">✕</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   DATABASE (IndexedDB)
+   ═══════════════════════════════════════════════════════ */
+const DB_NAME = 'q3plus_db';
+const DB_VERSION = 1;
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      // Stores
+      if (!db.objectStoreNames.contains('proyectos')) {
+        db.createObjectStore('proyectos', { keyPath: 'proyecto_id' });
+      }
+      if (!db.objectStoreNames.contains('contratos')) {
+        const cs = db.createObjectStore('contratos', { keyPath: 'contrato_id' });
+        cs.createIndex('proyecto_id', 'proyecto_id');
+      }
+      if (!db.objectStoreNames.contains('contratistas')) {
+        db.createObjectStore('contratistas', { keyPath: 'contratista_id' });
+      }
+      if (!db.objectStoreNames.contains('centros_costo')) {
+        const cc = db.createObjectStore('centros_costo', { keyPath: 'centro_costo_id' });
+        cc.createIndex('contrato_id', 'contrato_id');
+      }
+      if (!db.objectStoreNames.contains('trabajadores')) {
+        const tj = db.createObjectStore('trabajadores', { keyPath: 'trabajador_id' });
+        tj.createIndex('contratista_id', 'contratista_id');
+      }
+      if (!db.objectStoreNames.contains('items')) {
+        const it = db.createObjectStore('items', { keyPath: 'item_id' });
+        it.createIndex('centro_costo_id', 'centro_costo_id');
+      }
+      if (!db.objectStoreNames.contains('cargos')) {
+        db.createObjectStore('cargos', { keyPath: 'cargo_id' });
+      }
+      if (!db.objectStoreNames.contains('tipos_ir')) {
+        db.createObjectStore('tipos_ir', { keyPath: 'tipo_ir_id' });
+      }
+      if (!db.objectStoreNames.contains('reportes')) {
+        const rp = db.createObjectStore('reportes', { keyPath: 'reporte_id' });
+        rp.createIndex('status', 'status');
+        rp.createIndex('fecha', 'fecha');
+      }
+      if (!db.objectStoreNames.contains('sync_queue')) {
+        const sq = db.createObjectStore('sync_queue', { keyPath: 'id', autoIncrement: true });
+        sq.createIndex('status', 'status');
+      }
+    };
+    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbPut(store, data) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).put(data);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbGetAll(store) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbGet(store, key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbDelete(store, key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbGetByIndex(store, indexName, value) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const idx = tx.objectStore(store).index(indexName);
+    const req = idx.getAll(value);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   DEMO / SEED DATA
+   ═══════════════════════════════════════════════════════ */
+async function seedDemoData() {
+  const existing = await dbGetAll('proyectos');
+  if (existing.length > 0) return;
+
+  // Mandante / Proyecto
+  await dbPut('proyectos', {
+    proyecto_id: 'PRY-001',
+    mandante_id: 'MAN-001',
+    mandante_nombre: 'Minera Los Andes',
+    nombre: 'Proyecto Expansión Planta Concentradora'
+  });
+
+  // Contratistas
+  await dbPut('contratistas', { contratista_id: 'CTR-001', nombre: 'Constructora San Pedro' });
+  await dbPut('contratistas', { contratista_id: 'CTR-002', nombre: 'Montajes del Norte' });
+
+  // Contratos
+  await dbPut('contratos', {
+    contrato_id: 'CON-2025-001',
+    proyecto_id: 'PRY-001',
+    contratista_id: 'CTR-001',
+    contratista_nombre: 'Constructora San Pedro',
+    nombre: 'CON-2025-001',
+    especialidad: 'CIV - Civil',
+    supervisor: 'Gerardo Nicolas Carrillo Leal'
+  });
+  await dbPut('contratos', {
+    contrato_id: 'CON-2025-002',
+    proyecto_id: 'PRY-001',
+    contratista_id: 'CTR-002',
+    contratista_nombre: 'Montajes del Norte',
+    nombre: 'CON-2025-002',
+    especialidad: 'MEC - Mecánica',
+    supervisor: 'Roberto Fuentes Meza'
+  });
+
+  // Centros de Costo
+  const ccs = [
+    { centro_costo_id: 'CC-1110', contrato_id: 'CON-2025-001', nombre: '1110 - Excavación / Relleno', descripcion: 'Excavación y Relleno' },
+    { centro_costo_id: 'CC-1140', contrato_id: 'CON-2025-001', nombre: '1140 - Hormigón', descripcion: 'Hormigón' },
+    { centro_costo_id: 'CC-1150', contrato_id: 'CON-2025-001', nombre: '1150 - Moldaje', descripcion: 'Moldaje' },
+    { centro_costo_id: 'CC-1160', contrato_id: 'CON-2025-001', nombre: '1160 - Enfierradura', descripcion: 'Enfierradura' },
+    { centro_costo_id: 'CC-2110', contrato_id: 'CON-2025-002', nombre: '2110 - Montaje Estructural', descripcion: 'Montaje Estructural' },
+  ];
+  for (const cc of ccs) await dbPut('centros_costo', cc);
+
+  // Items (actividades)
+  const items = [
+    { item_id: 'IT-001', centro_costo_id: 'CC-1110', nombre: 'Excavación manual', descripcion: 'Excavación manual' },
+    { item_id: 'IT-002', centro_costo_id: 'CC-1110', nombre: 'Relleno compactado', descripcion: 'Relleno compactado' },
+    { item_id: 'IT-003', centro_costo_id: 'CC-1140', nombre: 'Hormigón H30', descripcion: 'Hormigonado H30' },
+    { item_id: 'IT-004', centro_costo_id: 'CC-1140', nombre: 'Curado hormigón', descripcion: 'Curado' },
+  ];
+  for (const it of items) await dbPut('items', it);
+
+  // Cargos
+  const cargos = [
+    { cargo_id: 'CRG-01', nombre: 'Maestro Primera', descripcion: '' },
+    { cargo_id: 'CRG-02', nombre: 'Maestro Segunda', descripcion: '' },
+    { cargo_id: 'CRG-03', nombre: 'Maestro Mayor', descripcion: '' },
+    { cargo_id: 'CRG-04', nombre: 'Ayudante', descripcion: '' },
+    { cargo_id: 'CRG-05', nombre: 'Operador', descripcion: '' },
+    { cargo_id: 'CRG-06', nombre: 'Capataz', descripcion: '' },
+  ];
+  for (const c of cargos) await dbPut('cargos', c);
+
+  // Tipos I/R
+  await dbPut('tipos_ir', { tipo_ir_id: 'TIR-01', nombre: 'Lluvia', descripcion: 'Lluvia' });
+  await dbPut('tipos_ir', { tipo_ir_id: 'TIR-02', nombre: 'Falta Material', descripcion: 'Falta de Material' });
+  await dbPut('tipos_ir', { tipo_ir_id: 'TIR-03', nombre: 'Equipo', descripcion: 'Falla de equipo' });
+  await dbPut('tipos_ir', { tipo_ir_id: 'TIR-04', nombre: 'Permiso', descripcion: 'Permiso de trabajo' });
+
+  // Trabajadores
+  const workers = [
+    { trabajador_id: 'T-001', contratista_id: 'CTR-001', cargo_id: 'CRG-01', nombre: 'Marcelo Andres Cortes Cifuentes', rut: '269853', cargo: 'Maestro Primera' },
+    { trabajador_id: 'T-002', contratista_id: 'CTR-001', cargo_id: 'CRG-03', nombre: 'Hugo Rodrigo Espina Reyes', rut: '269672', cargo: 'Maestro Mayor' },
+    { trabajador_id: 'T-003', contratista_id: 'CTR-001', cargo_id: 'CRG-03', nombre: 'Manuel Isaias Hidalgo Jerez', rut: '269673', cargo: 'Maestro Mayor' },
+    { trabajador_id: 'T-004', contratista_id: 'CTR-001', cargo_id: 'CRG-01', nombre: 'Manuel Galvarino Espina Reyes', rut: '269674', cargo: 'Maestro Primera' },
+    { trabajador_id: 'T-005', contratista_id: 'CTR-001', cargo_id: 'CRG-01', nombre: 'Aladino Segundo Quilapi Contreras', rut: '269776', cargo: 'Maestro Primera' },
+    { trabajador_id: 'T-006', contratista_id: 'CTR-001', cargo_id: 'CRG-01', nombre: 'Juan Cifuentes Vasquez', rut: '269847', cargo: 'Maestro Primera' },
+    { trabajador_id: 'T-007', contratista_id: 'CTR-001', cargo_id: 'CRG-01', nombre: 'Jose Hilario Valenzuela Retamal', rut: '269971', cargo: 'Maestro Primera' },
+    { trabajador_id: 'T-008', contratista_id: 'CTR-001', cargo_id: 'CRG-02', nombre: 'Cristopher Manuel Jerez Quezada', rut: '270026', cargo: 'Maestro Segunda' },
+    { trabajador_id: 'T-009', contratista_id: 'CTR-001', cargo_id: 'CRG-02', nombre: 'Ceferino Antonio Muñoz Muñoz', rut: '270331', cargo: 'Maestro Segunda' },
+    { trabajador_id: 'T-010', contratista_id: 'CTR-001', cargo_id: 'CRG-04', nombre: 'Pedro Enrique Soto Lagos', rut: '270445', cargo: 'Ayudante' },
+    { trabajador_id: 'T-011', contratista_id: 'CTR-001', cargo_id: 'CRG-04', nombre: 'Carlos Alberto Riquelme Parra', rut: '270502', cargo: 'Ayudante' },
+  ];
+  for (const w of workers) await dbPut('trabajadores', w);
+
+  console.log('Demo data seeded');
+}
+
+/* ═══════════════════════════════════════════════════════
+   APP STATE
+   ═══════════════════════════════════════════════════════ */
+let currentReportId = null;
+let allCargos = [];
+let allCentrosCosto = [];
+let allTiposIR = [];
+let allTrabajadores = [];
+let currentContrato = null;
+
+/* ═══════════════════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════════════════ */
+function navigateTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  if (screen === 'list') {
+    document.getElementById('screenList').classList.add('active');
+    document.getElementById('btnBack').style.display = 'none';
+    loadReportList();
+  } else if (screen === 'form') {
+    document.getElementById('screenForm').classList.add('active');
+    document.getElementById('btnBack').style.display = 'flex';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   REPORT LIST
+   ═══════════════════════════════════════════════════════ */
+async function loadReportList() {
+  const reports = await dbGetAll('reportes');
+  const container = document.getElementById('reportList');
+
+  if (reports.length === 0) {
+    container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:40px 0;">No hay reportes aún. Crea uno nuevo.</p>';
+    return;
+  }
+
+  reports.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+  container.innerHTML = reports.map(r => {
+    const statusClass = r.status === 'sincronizado' ? 'synced' : r.status === 'pendiente' ? 'pending' : 'draft';
+    const statusLabel = r.status === 'sincronizado' ? 'Sincronizado' : r.status === 'pendiente' ? 'Pendiente' : 'Borrador';
+    return `
+      <div class="report-card" onclick="editReport('${r.reporte_id}')">
+        <div class="rc-left">
+          <div class="rc-title">${r.nro_reporte} – ${r.contrato_nombre || r.contrato_id}</div>
+          <div class="rc-meta">${r.fecha} · ${r.trabajadores?.length || 0} trabajadores · HH: ${r.hh_total || 0}</div>
+        </div>
+        <div class="rc-right">
+          <span class="rc-status ${statusClass}">${statusLabel}</span>
+          <span style="color:var(--text-muted)">→</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════
+   CREATE / EDIT REPORT
+   ═══════════════════════════════════════════════════════ */
+async function createNewReport() {
+  const reports = await dbGetAll('reportes');
+  const num = String(reports.length + 1).padStart(3, '0');
+  currentReportId = `RPT-${Date.now()}`;
+
+  document.getElementById('inputFecha').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('inputNroReporte').value = `RPT${num}`;
+  document.getElementById('inputHoraInicio').value = '07:00';
+  document.getElementById('inputHoraCierre').value = '19:00';
+
+  // Load select data
+  await loadFormData();
+
+  // Clear table
+  document.getElementById('workersBody').innerHTML = '';
+
+  // Pre-select first contrato
+  const sel = document.getElementById('selectContrato');
+  if (sel.options.length > 1) {
+    sel.selectedIndex = 1;
+    await onContratoChange();
+  }
+
+  calcHorasTN();
+  updateTotals();
+  navigateTo('form');
+}
+
+async function editReport(id) {
+  const report = await dbGet('reportes', id);
+  if (!report) return;
+
+  currentReportId = id;
+  await loadFormData();
+
+  document.getElementById('inputFecha').value = report.fecha;
+  document.getElementById('inputNroReporte').value = report.nro_reporte;
+  document.getElementById('inputHoraInicio').value = report.hora_inicio;
+  document.getElementById('inputHoraCierre').value = report.hora_cierre;
+
+  const sel = document.getElementById('selectContrato');
+  sel.value = report.contrato_id;
+  await onContratoChange();
+
+  // Populate workers
+  document.getElementById('workersBody').innerHTML = '';
+  if (report.trabajadores) {
+    for (const w of report.trabajadores) {
+      addWorkerRow(w);
+    }
+  }
+
+  calcHorasTN();
+  updateTotals();
+  navigateTo('form');
+}
+
+async function loadFormData() {
+  allCargos = await dbGetAll('cargos');
+  allTiposIR = await dbGetAll('tipos_ir');
+
+  // Load contratos into select
+  const contratos = await dbGetAll('contratos');
+  const sel = document.getElementById('selectContrato');
+  sel.innerHTML = '<option value="">Seleccionar...</option>';
+  for (const c of contratos) {
+    sel.innerHTML += `<option value="${c.contrato_id}">${c.nombre} – ${c.contratista_nombre}</option>`;
+  }
+}
+
+async function onContratoChange() {
+  const contratoId = document.getElementById('selectContrato').value;
+  if (!contratoId) return;
+
+  currentContrato = await dbGet('contratos', contratoId);
+  if (!currentContrato) return;
+
+  const proyecto = await dbGet('proyectos', currentContrato.proyecto_id);
+
+  document.getElementById('infoProyecto').textContent = proyecto?.nombre || '–';
+  document.getElementById('infoContrato').textContent = currentContrato.nombre;
+  document.getElementById('infoContratista').textContent = currentContrato.contratista_nombre;
+  document.getElementById('infoEspecialidad').textContent = currentContrato.especialidad || '–';
+  document.getElementById('infoSupervisor').textContent = currentContrato.supervisor || '–';
+
+  // Load centros_costo for this contrato
+  allCentrosCosto = await dbGetByIndex('centros_costo', 'contrato_id', contratoId);
+
+  // Load trabajadores for this contratista
+  allTrabajadores = await dbGetByIndex('trabajadores', 'contratista_id', currentContrato.contratista_id);
+
+  // Refresh existing selects
+  refreshDropdowns();
+}
+
+function refreshDropdowns() {
+  document.querySelectorAll('.sel-trabajador').forEach(sel => {
+    const val = sel.value;
+    const opts = '<option value="">Seleccionar...</option>' +
+      allTrabajadores.map(t => `<option value="${t.trabajador_id}" ${t.trabajador_id === val ? 'selected' : ''}>${t.rut} – ${t.nombre}</option>`).join('');
+    sel.innerHTML = opts;
+  });
+  document.querySelectorAll('.sel-ccosto').forEach(sel => {
+    const val = sel.value;
+    const opts = '<option value="">Seleccionar...</option>' +
+      allCentrosCosto.map(c => `<option value="${c.centro_costo_id}" ${c.centro_costo_id === val ? 'selected' : ''}>${c.nombre}</option>`).join('');
+    sel.innerHTML = opts;
+  });
+  document.querySelectorAll('.sel-cargo').forEach(sel => {
+    const val = sel.value;
+    const opts = '<option value="">Seleccionar...</option>' +
+      allCargos.map(c => `<option value="${c.cargo_id}" ${c.cargo_id === val ? 'selected' : ''}>${c.nombre}</option>`).join('');
+    sel.innerHTML = opts;
+  });
+  document.querySelectorAll('.sel-tipo-ir').forEach(sel => {
+    const val = sel.value;
+    const opts = '<option value="">Tipo</option>' +
+      allTiposIR.map(t => `<option value="${t.tipo_ir_id}" ${t.tipo_ir_id === val ? 'selected' : ''}>${t.nombre}</option>`).join('');
+    sel.innerHTML = opts;
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   TABLE ROW MANAGEMENT
+   ═══════════════════════════════════════════════════════ */
+let rowCounter = 0;
+
+function addWorkerRow(data = null) {
+  rowCounter++;
+  const tbody = document.getElementById('workersBody');
+  const tr = document.createElement('tr');
+  tr.dataset.rowId = `row-${rowCounter}`;
+
+  const horasTN = getHorasTN();
+
+  const trabajadorOptions = '<option value="">Seleccionar...</option>' +
+    allTrabajadores.map(t =>
+      `<option value="${t.trabajador_id}" ${data && data.trabajador_id === t.trabajador_id ? 'selected' : ''}>${t.rut} – ${t.nombre}</option>`
+    ).join('');
+
+  const cargoOptions = '<option value="">Seleccionar...</option>' +
+    allCargos.map(c =>
+      `<option value="${c.cargo_id}" ${data && data.cargo_id === c.cargo_id ? 'selected' : ''}>${c.nombre}</option>`
+    ).join('');
+
+  const ccOptions = '<option value="">Seleccionar...</option>' +
+    allCentrosCosto.map(c =>
+      `<option value="${c.centro_costo_id}" ${data && data.centro_costo_id === c.centro_costo_id ? 'selected' : ''}>${c.nombre}</option>`
+    ).join('');
+
+  const tipoOptions = '<option value="">Tipo</option>' +
+    allTiposIR.map(t =>
+      `<option value="${t.tipo_ir_id}" ${data && data.tipo_ir_id === t.tipo_ir_id ? 'selected' : ''}>${t.nombre}</option>`
+    ).join('');
+
+  tr.innerHTML = `
+    <td class="col-checkbox"><input type="checkbox" class="row-check"></td>
+    <td class="col-rol"><span class="rut-display">${data?.rut || '–'}</span></td>
+    <td class="col-nombre">
+      <select class="sel-trabajador" onchange="onWorkerSelect(this)">${trabajadorOptions}</select>
+    </td>
+    <td class="col-cargo"><select class="sel-cargo">${cargoOptions}</select></td>
+    <td class="col-ccosto"><select class="sel-ccosto">${ccOptions}</select></td>
+    <td class="col-hh"><input type="number" class="hh-tn" value="${data?.hh_tn ?? horasTN}" min="0" max="24" step="0.5" onchange="updateTotals()"></td>
+    <td class="col-hh"><input type="number" class="hh-st" value="${data?.hh_st ?? 0}" min="0" max="24" step="0.5" onchange="updateTotals()"></td>
+    <td class="col-hh"><input type="number" class="hh-ir" value="${data?.hh_ir ?? 0}" min="0" max="24" step="0.5" onchange="updateTotals()"></td>
+    <td class="col-tipo"><select class="sel-tipo-ir">${tipoOptions}</select></td>
+    <td class="col-obs"><button class="btn-delete" title="Observación" onclick="promptObs(this)">📝</button></td>
+    <td class="col-delete"><button class="btn-delete" onclick="this.closest('tr').remove(); updateTotals()">🗑</button></td>
+  `;
+
+  tr.dataset.obs = data?.observacion || '';
+  tbody.appendChild(tr);
+  updateTotals();
+}
+
+function onWorkerSelect(sel) {
+  const tr = sel.closest('tr');
+  const workerId = sel.value;
+  const worker = allTrabajadores.find(t => t.trabajador_id === workerId);
+  if (worker) {
+    tr.querySelector('.rut-display').textContent = worker.rut;
+    // Auto-select cargo
+    const cargoSel = tr.querySelector('.sel-cargo');
+    if (worker.cargo_id) cargoSel.value = worker.cargo_id;
+  } else {
+    tr.querySelector('.rut-display').textContent = '–';
+  }
+}
+
+function promptObs(btn) {
+  const tr = btn.closest('tr');
+  const current = tr.dataset.obs || '';
+  const val = prompt('Observación:', current);
+  if (val !== null) {
+    tr.dataset.obs = val;
+    btn.style.color = val ? 'var(--accent)' : '';
+  }
+}
+
+function toggleAll() {
+  const checked = document.getElementById('checkAll').checked;
+  document.querySelectorAll('.row-check').forEach(cb => cb.checked = checked);
+}
+
+function removeSelected() {
+  document.querySelectorAll('.row-check:checked').forEach(cb => {
+    cb.closest('tr').remove();
+  });
+  document.getElementById('checkAll').checked = false;
+  updateTotals();
+}
+
+/* ═══════════════════════════════════════════════════════
+   CALCULATIONS
+   ═══════════════════════════════════════════════════════ */
+function getHorasTN() {
+  const ini = document.getElementById('inputHoraInicio').value;
+  const fin = document.getElementById('inputHoraCierre').value;
+  if (!ini || !fin) return 0;
+  const [h1, m1] = ini.split(':').map(Number);
+  const [h2, m2] = fin.split(':').map(Number);
+  let diff = (h2 + m2 / 60) - (h1 + m1 / 60);
+  if (diff < 0) diff += 24;
+  return Math.round(diff * 2) / 2;
+}
+
+function calcHorasTN() {
+  const tn = getHorasTN();
+  document.getElementById('statHorasTN').textContent = tn.toFixed(1) + ' hrs';
+}
+
+function updateTotals() {
+  let totalHH = 0;
+  let totalIR = 0;
+  document.querySelectorAll('#workersBody tr').forEach(tr => {
+    const tn = parseFloat(tr.querySelector('.hh-tn')?.value) || 0;
+    const st = parseFloat(tr.querySelector('.hh-st')?.value) || 0;
+    const ir = parseFloat(tr.querySelector('.hh-ir')?.value) || 0;
+    totalHH += tn + st;
+    totalIR += ir;
+  });
+  document.getElementById('statHHTotal').textContent = totalHH;
+  document.getElementById('statHHIR').textContent = totalIR;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SAVE REPORT
+   ═══════════════════════════════════════════════════════ */
+async function saveReport(status) {
+  const contrato_id = document.getElementById('selectContrato').value;
+  if (!contrato_id) {
+    showToast('Selecciona un contrato', 'error');
+    return;
+  }
+
+  const rows = [];
+  document.querySelectorAll('#workersBody tr').forEach(tr => {
+    const trabajadorSel = tr.querySelector('.sel-trabajador');
+    const cargoSel = tr.querySelector('.sel-cargo');
+    const ccSel = tr.querySelector('.sel-ccosto');
+    const tipoSel = tr.querySelector('.sel-tipo-ir');
+    rows.push({
+      trabajador_id: trabajadorSel?.value || '',
+      rut: tr.querySelector('.rut-display')?.textContent || '',
+      nombre: trabajadorSel?.selectedOptions[0]?.text?.split(' – ')[1] || '',
+      cargo_id: cargoSel?.value || '',
+      cargo_nombre: cargoSel?.selectedOptions[0]?.text || '',
+      centro_costo_id: ccSel?.value || '',
+      centro_costo_nombre: ccSel?.selectedOptions[0]?.text || '',
+      hh_tn: parseFloat(tr.querySelector('.hh-tn')?.value) || 0,
+      hh_st: parseFloat(tr.querySelector('.hh-st')?.value) || 0,
+      hh_ir: parseFloat(tr.querySelector('.hh-ir')?.value) || 0,
+      tipo_ir_id: tipoSel?.value || '',
+      tipo_ir_nombre: tipoSel?.selectedOptions[0]?.text || '',
+      observacion: tr.dataset.obs || '',
+    });
+  });
+
+  let totalHH = 0, totalIR = 0;
+  rows.forEach(r => { totalHH += r.hh_tn + r.hh_st; totalIR += r.hh_ir; });
+
+  const report = {
+    reporte_id: currentReportId,
+    contrato_id,
+    contrato_nombre: currentContrato?.nombre || '',
+    proyecto_id: currentContrato?.proyecto_id || '',
+    fecha: document.getElementById('inputFecha').value,
+    nro_reporte: document.getElementById('inputNroReporte').value,
+    hora_inicio: document.getElementById('inputHoraInicio').value,
+    hora_cierre: document.getElementById('inputHoraCierre').value,
+    horas_tn: getHorasTN(),
+    hh_total: totalHH,
+    hh_ir_total: totalIR,
+    trabajadores: rows,
+    status,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  await dbPut('reportes', report);
+
+  // Add to sync queue if sending
+  if (status === 'pendiente') {
+    await dbPut('sync_queue', {
+      type: 'reporte_hh',
+      reporte_id: report.reporte_id,
+      payload: report,
+      status: 'pending',
+      created_at: new Date().toISOString(),
+    });
+    updateSyncBadge();
+  }
+
+  showToast(status === 'pendiente' ? 'Reporte guardado y en cola de envío' : 'Borrador guardado', 'success');
+  navigateTo('list');
+}
+
+/* ═══════════════════════════════════════════════════════
+   SYNC ENGINE
+   ═══════════════════════════════════════════════════════ */
+const API_ENDPOINT = 'https://YOUR_API_GATEWAY.execute-api.us-east-1.amazonaws.com/prod';
+
+async function syncAll() {
+  if (!navigator.onLine) {
+    showToast('Sin conexión. Se sincronizará automáticamente.', 'info');
+    return;
+  }
+
+  const queue = await dbGetAll('sync_queue');
+  const pending = queue.filter(q => q.status === 'pending');
+
+  if (pending.length === 0) {
+    showToast('Todo sincronizado', 'success');
+    return;
+  }
+
+  let synced = 0;
+  for (const item of pending) {
+    try {
+      const response = await fetch(`${API_ENDPOINT}/reportes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(item.payload),
+      });
+
+      if (response.ok) {
+        await dbDelete('sync_queue', item.id);
+        // Update report status
+        const report = await dbGet('reportes', item.reporte_id);
+        if (report) {
+          report.status = 'sincronizado';
+          await dbPut('reportes', report);
+        }
+        synced++;
+      }
+    } catch (err) {
+      console.warn('Sync failed for item:', item.id, err);
+    }
+  }
+
+  updateSyncBadge();
+  showToast(`${synced}/${pending.length} reportes sincronizados`, synced > 0 ? 'success' : 'error');
+  loadReportList();
+}
+
+async function updateSyncBadge() {
+  const queue = await dbGetAll('sync_queue');
+  const pending = queue.filter(q => q.status === 'pending');
+  const badge = document.getElementById('syncBadge');
+  if (pending.length > 0) {
+    badge.style.display = 'inline-flex';
+    badge.textContent = pending.length;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   ONLINE / OFFLINE STATUS
+   ═══════════════════════════════════════════════════════ */
+function updateOnlineStatus() {
+  const el = document.getElementById('syncStatus');
+  const label = document.getElementById('syncLabel');
+  if (navigator.onLine) {
+    el.className = 'sync-status online';
+    label.textContent = 'Online';
+    // Auto-sync when back online
+    syncAll();
+  } else {
+    el.className = 'sync-status offline';
+    label.textContent = 'Offline';
+  }
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+
+/* ═══════════════════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════════════════ */
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+
+/* ═══════════════════════════════════════════════════════
+   PWA INSTALL
+   ═══════════════════════════════════════════════════════ */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installPrompt').classList.add('show');
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(result => {
+      deferredPrompt = null;
+      document.getElementById('installPrompt').classList.remove('show');
+    });
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════════ */
+async function init() {
+  try {
+    await openDB();
+    await seedDemoData();
+    await loadReportList();
+    await updateSyncBadge();
+    updateOnlineStatus();
+
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW reg failed:', err));
+    }
+  } catch (err) {
+    console.error('Init error:', err);
+    showToast('Error al inicializar', 'error');
+  }
+  document.getElementById('loadingOverlay').classList.add('hidden');
+}
+
+init();
+</script>
+</body>
+</html>
