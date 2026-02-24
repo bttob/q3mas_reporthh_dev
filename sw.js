@@ -1,4 +1,4 @@
-const CACHE_NAME = 'q3plus-v2';
+const CACHE_NAME = 'q3plus-v3';
 const ASSETS = [
   './',
   './index.html',

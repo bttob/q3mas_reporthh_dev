@@ -492,6 +492,7 @@ input[type="checkbox"] {
    ═══════════════════════════════════════════════════════ */
 .screen { display: none; }
 .screen.active { display: block; }
+#screenLogin.active { display: flex; }
 
 /* ═══════════════════════════════════════════════════════
    REPORTS LIST
@@ -1156,6 +1157,9 @@ function dbGetByIndex(store, indexName, value) {
    DEMO / SEED DATA
    ═══════════════════════════════════════════════════════ */
 async function seedDemoData() {
+  // Siempre verificar y crear usuarios (pueden no existir si la DB venía de versión anterior)
+  await seedUsuarios();
+
   const existing = await dbGetAll('proyectos');
   if (existing.length > 0) return;
 
@@ -1243,14 +1247,13 @@ async function seedDemoData() {
   ];
   for (const w of workers) await dbPut('trabajadores', w);
 
-  // Usuarios - verificar si ya existen
-  const existingUsers = await dbGetAll('usuarios');
-  if (existingUsers.length > 0) {
-    console.log('Users already exist, skipping user seed');
-    return;
-  }
+  console.log('Demo data seeded');
+}
 
-  // Supervisores
+async function seedUsuarios() {
+  const existingUsers = await dbGetAll('usuarios');
+  if (existingUsers.length > 0) return;
+
   const supervisores = [
     { usuario_id: 'USR-SUP-001', username: 'supervisor1', password: '123', nombre: 'Gerardo Carrillo Leal', rol: 'supervisor', supervisor_id: null, contratista_id: null },
     { usuario_id: 'USR-SUP-002', username: 'supervisor2', password: '123', nombre: 'Roberto Fuentes Meza', rol: 'supervisor', supervisor_id: null, contratista_id: null },
@@ -1258,7 +1261,6 @@ async function seedDemoData() {
   ];
   for (const s of supervisores) await dbPut('usuarios', s);
 
-  // Capataces
   const capataces = [
     { usuario_id: 'USR-CAP-001', username: 'capataz1', password: '123', nombre: 'Juan Carlos Pérez Soto', rol: 'capataz', supervisor_id: 'USR-SUP-001', contratista_id: 'CTR-001' },
     { usuario_id: 'USR-CAP-002', username: 'capataz2', password: '123', nombre: 'Roberto Silva Lagos', rol: 'capataz', supervisor_id: 'USR-SUP-001', contratista_id: 'CTR-001' },
@@ -1268,7 +1270,7 @@ async function seedDemoData() {
   ];
   for (const c of capataces) await dbPut('usuarios', c);
 
-  console.log('Demo data seeded');
+  console.log('Usuarios seeded');
 }
 
 /* ═══════════════════════════════════════════════════════
