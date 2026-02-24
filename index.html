@@ -570,6 +570,163 @@ input[type="checkbox"] {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* ═══════════════════════════════════════════════════════
+   LOGIN SCREEN
+   ═══════════════════════════════════════════════════════ */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+  padding: 20px;
+}
+.login-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 40px 36px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: var(--shadow);
+}
+.login-box .login-logo {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.login-box .login-logo span { color: var(--accent); }
+.login-box .login-subtitle {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 30px;
+}
+.login-box .form-group {
+  margin-bottom: 16px;
+}
+.login-box .form-group label {
+  font-size: 0.78rem;
+  margin-bottom: 6px;
+}
+.login-box .form-group input {
+  width: 100%;
+  padding: 12px 14px;
+}
+.login-box .btn-login {
+  width: 100%;
+  padding: 14px;
+  font-size: 1rem;
+  margin-top: 8px;
+}
+.login-error {
+  color: var(--danger);
+  font-size: 0.82rem;
+  text-align: center;
+  margin-top: 12px;
+  min-height: 20px;
+}
+.login-hint {
+  margin-top: 20px;
+  padding: 12px;
+  background: var(--bg-input);
+  border-radius: var(--radius);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SUPERVISOR SCREEN
+   ═══════════════════════════════════════════════════════ */
+.sup-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+.sup-filters select, .sup-filters input {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-family: var(--font);
+  font-size: 0.85rem;
+}
+.sup-filters select:focus, .sup-filters input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.report-card .rc-capataz {
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+.rc-status.approved {
+  background: rgba(52, 199, 89, 0.15);
+  color: var(--success);
+}
+.rc-status.sent {
+  background: rgba(232, 123, 53, 0.15);
+  color: var(--accent);
+}
+.report-card .rc-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  border-radius: 5px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: var(--font);
+}
+.btn-sm.btn-approve {
+  background: var(--success);
+  color: white;
+}
+.btn-sm.btn-approve:hover { filter: brightness(1.15); }
+.btn-sm.btn-view {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+.btn-sm.btn-view:hover { border-color: var(--accent); }
+.btn-sm.btn-edit {
+  background: var(--accent);
+  color: white;
+}
+.btn-sm.btn-edit:hover { background: var(--accent-hover); }
+.btn-sm.btn-reject {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+.btn-sm.btn-reject:hover { background: var(--danger-bg); }
+
+/* Read-only mode for supervisor view */
+.form-readonly select, .form-readonly input {
+  pointer-events: none;
+  opacity: 0.8;
+}
+.form-readonly .btn-delete,
+.form-readonly .action-bar { display: none; }
+.sup-action-bar {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
 /* Install prompt */
 .install-prompt {
   position: fixed;
@@ -606,11 +763,34 @@ input[type="checkbox"] {
 </div>
 
 <!-- ═══════════════════════════════════════════════════
+     SCREEN: LOGIN
+     ═══════════════════════════════════════════════════ -->
+<div class="screen login-screen active" id="screenLogin">
+  <div class="login-box">
+    <div class="login-logo">Q3<span>+</span> Report</div>
+    <p class="login-subtitle">Módulo Horas Hombre</p>
+    <div class="form-group">
+      <label>Usuario</label>
+      <input type="text" id="loginUser" placeholder="Ingrese su usuario" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="Ingrese su contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn btn-primary btn-login" onclick="doLogin()">Ingresar</button>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-hint">
+      Demo: capataz1 / 123 &nbsp;|&nbsp; supervisor1 / 123
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
      HEADER
      ═══════════════════════════════════════════════════ -->
-<header class="app-header">
+<header class="app-header" id="appHeader" style="display:none">
   <div class="header-left">
-    <button class="btn-back" id="btnBack" style="display:none" onclick="navigateTo('list')">← Volver</button>
+    <button class="btn-back" id="btnBack" style="display:none" onclick="goBack()">← Volver</button>
     <div class="logo">Q3<span>+</span> Report</div>
   </div>
   <div class="header-right">
@@ -621,14 +801,15 @@ input[type="checkbox"] {
     <button class="btn btn-secondary btn-sync" id="btnSync" onclick="syncAll()">
       ↻ Sincronizar <span class="sync-badge" id="syncBadge" style="display:none">0</span>
     </button>
-    <span class="user-badge" id="userBadge">Capataz</span>
+    <span class="user-badge" id="userBadge"></span>
+    <button class="btn-logout" id="btnLogout" onclick="doLogout()">Salir</button>
   </div>
 </header>
 
 <!-- ═══════════════════════════════════════════════════
      SCREEN: REPORTS LIST
      ═══════════════════════════════════════════════════ -->
-<div class="screen active" id="screenList">
+<div class="screen" id="screenList">
   <div class="main-content">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px">
       <div>
@@ -743,6 +924,103 @@ input[type="checkbox"] {
   </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: SUPERVISOR - REPORT LIST
+     ═══════════════════════════════════════════════════ -->
+<div class="screen" id="screenSupervisor">
+  <div class="main-content">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div>
+        <h1 class="page-title">Reportes de Capataces</h1>
+        <p class="page-subtitle" id="supSubtitle">Reportes enviados por tus capataces asignados</p>
+      </div>
+    </div>
+    <div class="sup-filters">
+      <select id="supFilterCapataz" onchange="loadSupervisorReports()">
+        <option value="">Todos los capataces</option>
+      </select>
+      <select id="supFilterStatus" onchange="loadSupervisorReports()">
+        <option value="">Todos los estados</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="aprobado">Aprobado</option>
+        <option value="borrador">Borrador</option>
+      </select>
+    </div>
+    <div class="report-list" id="supReportList">
+      <p style="color:var(--text-muted);text-align:center;padding:40px 0;">No hay reportes de tus capataces.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN: SUPERVISOR - VIEW REPORT (read-only)
+     ═══════════════════════════════════════════════════ -->
+<div class="screen" id="screenSupView">
+  <div class="main-content">
+    <h1 class="page-title">Detalle Reporte Horas Hombre</h1>
+    <p class="page-subtitle" id="supViewSubtitle">Vista Supervisor – Solo lectura</p>
+
+    <div class="info-card">
+      <div class="info-grid">
+        <div class="info-row"><span class="info-label">Capataz:</span><span class="info-value" id="svInfoCapataz">–</span></div>
+        <div class="info-row"><span class="info-label">Proyecto:</span><span class="info-value" id="svInfoProyecto">–</span></div>
+        <div class="info-row"><span class="info-label">Contrato:</span><span class="info-value" id="svInfoContrato">–</span></div>
+        <div class="info-row"><span class="info-label">Contratista:</span><span class="info-value" id="svInfoContratista">–</span></div>
+        <div class="info-row"><span class="info-label">Fecha:</span><span class="info-value" id="svInfoFecha">–</span></div>
+        <div class="info-row"><span class="info-label">N° Reporte:</span><span class="info-value" id="svInfoNro">–</span></div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">Hora Inicio</div>
+        <div class="stat-value" id="svHoraInicio" style="font-size:1.4rem">–</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Hora Cierre</div>
+        <div class="stat-value" id="svHoraCierre" style="font-size:1.4rem">–</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Horas T.N.</div>
+        <div class="stat-value" id="svHorasTN">–</div>
+      </div>
+      <div class="stat-box highlight">
+        <div class="stat-label">HH Total</div>
+        <div class="stat-value" id="svHHTotal">0</div>
+      </div>
+      <div class="stat-box danger-highlight">
+        <div class="stat-label">HH I/R</div>
+        <div class="stat-value" id="svHHIR">0</div>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ROL</th>
+            <th>NOMBRE</th>
+            <th>CARGO</th>
+            <th>C.COSTO</th>
+            <th>HH TN</th>
+            <th>HH ST</th>
+            <th>HH I/R</th>
+            <th>TIPO I/R</th>
+            <th>OBS</th>
+          </tr>
+        </thead>
+        <tbody id="svWorkersBody"></tbody>
+      </table>
+    </div>
+
+    <div class="sup-action-bar" id="svActionBar">
+      <button class="btn btn-secondary" onclick="goBack()">Volver</button>
+      <button class="btn btn-primary" id="svBtnEdit" onclick="supEditReport()">Editar Reporte</button>
+      <button class="btn btn-success" id="svBtnApprove" onclick="supApproveReport()">Aprobar Reporte</button>
+    </div>
+  </div>
+</div>
+
 <!-- TOAST CONTAINER -->
 <div class="toast-container" id="toastContainer"></div>
 
@@ -760,7 +1038,7 @@ input[type="checkbox"] {
    DATABASE (IndexedDB)
    ═══════════════════════════════════════════════════════ */
 const DB_NAME = 'q3plus_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 let db = null;
 
 function openDB() {
@@ -805,6 +1083,22 @@ function openDB() {
       if (!db.objectStoreNames.contains('sync_queue')) {
         const sq = db.createObjectStore('sync_queue', { keyPath: 'id', autoIncrement: true });
         sq.createIndex('status', 'status');
+      }
+      if (!db.objectStoreNames.contains('usuarios')) {
+        const us = db.createObjectStore('usuarios', { keyPath: 'usuario_id' });
+        us.createIndex('username', 'username', { unique: true });
+        us.createIndex('rol', 'rol');
+        us.createIndex('supervisor_id', 'supervisor_id');
+      }
+      // Add capataz index to reportes
+      if (db.objectStoreNames.contains('reportes')) {
+        const rpStore = e.currentTarget.transaction.objectStore('reportes');
+        if (!rpStore.indexNames.contains('capataz_id')) {
+          rpStore.createIndex('capataz_id', 'capataz_id');
+        }
+        if (!rpStore.indexNames.contains('supervisor_id')) {
+          rpStore.createIndex('supervisor_id', 'supervisor_id');
+        }
       }
     };
     req.onsuccess = (e) => { db = e.target.result; resolve(db); };
@@ -949,6 +1243,31 @@ async function seedDemoData() {
   ];
   for (const w of workers) await dbPut('trabajadores', w);
 
+  // Usuarios - verificar si ya existen
+  const existingUsers = await dbGetAll('usuarios');
+  if (existingUsers.length > 0) {
+    console.log('Users already exist, skipping user seed');
+    return;
+  }
+
+  // Supervisores
+  const supervisores = [
+    { usuario_id: 'USR-SUP-001', username: 'supervisor1', password: '123', nombre: 'Gerardo Carrillo Leal', rol: 'supervisor', supervisor_id: null, contratista_id: null },
+    { usuario_id: 'USR-SUP-002', username: 'supervisor2', password: '123', nombre: 'Roberto Fuentes Meza', rol: 'supervisor', supervisor_id: null, contratista_id: null },
+    { usuario_id: 'USR-SUP-003', username: 'supervisor3', password: '123', nombre: 'Carlos Paredes Vega', rol: 'supervisor', supervisor_id: null, contratista_id: null },
+  ];
+  for (const s of supervisores) await dbPut('usuarios', s);
+
+  // Capataces
+  const capataces = [
+    { usuario_id: 'USR-CAP-001', username: 'capataz1', password: '123', nombre: 'Juan Carlos Pérez Soto', rol: 'capataz', supervisor_id: 'USR-SUP-001', contratista_id: 'CTR-001' },
+    { usuario_id: 'USR-CAP-002', username: 'capataz2', password: '123', nombre: 'Roberto Silva Lagos', rol: 'capataz', supervisor_id: 'USR-SUP-001', contratista_id: 'CTR-001' },
+    { usuario_id: 'USR-CAP-003', username: 'capataz3', password: '123', nombre: 'Miguel Fuentes Castro', rol: 'capataz', supervisor_id: 'USR-SUP-002', contratista_id: 'CTR-001' },
+    { usuario_id: 'USR-CAP-004', username: 'capataz4', password: '123', nombre: 'Francisco Morales Díaz', rol: 'capataz', supervisor_id: 'USR-SUP-002', contratista_id: 'CTR-002' },
+    { usuario_id: 'USR-CAP-005', username: 'capataz5', password: '123', nombre: 'Andrés Rojas Muñoz', rol: 'capataz', supervisor_id: 'USR-SUP-003', contratista_id: 'CTR-002' },
+  ];
+  for (const c of capataces) await dbPut('usuarios', c);
+
   console.log('Demo data seeded');
 }
 
@@ -961,12 +1280,89 @@ let allCentrosCosto = [];
 let allTiposIR = [];
 let allTrabajadores = [];
 let currentContrato = null;
+let currentUser = null;
+let currentSupViewReportId = null;
+let navigationHistory = [];
+
+/* ═══════════════════════════════════════════════════════
+   AUTHENTICATION
+   ═══════════════════════════════════════════════════════ */
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errorEl = document.getElementById('loginError');
+
+  if (!username || !password) {
+    errorEl.textContent = 'Ingrese usuario y contraseña';
+    return;
+  }
+
+  const usuarios = await dbGetAll('usuarios');
+  const user = usuarios.find(u => u.username === username && u.password === password);
+
+  if (!user) {
+    errorEl.textContent = 'Usuario o contraseña incorrectos';
+    return;
+  }
+
+  errorEl.textContent = '';
+  currentUser = user;
+  localStorage.setItem('q3plus_session', JSON.stringify({ usuario_id: user.usuario_id }));
+
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+
+  enterApp();
+}
+
+function doLogout() {
+  currentUser = null;
+  localStorage.removeItem('q3plus_session');
+  document.getElementById('appHeader').style.display = 'none';
+  navigationHistory = [];
+  navigateTo('login');
+}
+
+async function restoreSession() {
+  const session = localStorage.getItem('q3plus_session');
+  if (!session) return false;
+  try {
+    const { usuario_id } = JSON.parse(session);
+    const user = await dbGet('usuarios', usuario_id);
+    if (user) {
+      currentUser = user;
+      return true;
+    }
+  } catch (e) { /* ignore */ }
+  localStorage.removeItem('q3plus_session');
+  return false;
+}
+
+function enterApp() {
+  document.getElementById('appHeader').style.display = 'flex';
+  const rolLabel = currentUser.rol === 'supervisor' ? 'Supervisor' : 'Capataz';
+  document.getElementById('userBadge').textContent = `${rolLabel}: ${currentUser.nombre}`;
+
+  if (currentUser.rol === 'capataz') {
+    navigateTo('list');
+  } else if (currentUser.rol === 'supervisor') {
+    navigateTo('supervisor');
+  }
+}
 
 /* ═══════════════════════════════════════════════════════
    NAVIGATION
    ═══════════════════════════════════════════════════════ */
 function navigateTo(screen) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+  if (screen === 'login') {
+    document.getElementById('screenLogin').classList.add('active');
+    document.getElementById('appHeader').style.display = 'none';
+    document.getElementById('btnBack').style.display = 'none';
+    return;
+  }
+
   if (screen === 'list') {
     document.getElementById('screenList').classList.add('active');
     document.getElementById('btnBack').style.display = 'none';
@@ -974,6 +1370,24 @@ function navigateTo(screen) {
   } else if (screen === 'form') {
     document.getElementById('screenForm').classList.add('active');
     document.getElementById('btnBack').style.display = 'flex';
+  } else if (screen === 'supervisor') {
+    document.getElementById('screenSupervisor').classList.add('active');
+    document.getElementById('btnBack').style.display = 'none';
+    loadSupervisorReports();
+  } else if (screen === 'supview') {
+    document.getElementById('screenSupView').classList.add('active');
+    document.getElementById('btnBack').style.display = 'flex';
+  }
+}
+
+function goBack() {
+  if (navigationHistory.length > 0) {
+    const prev = navigationHistory.pop();
+    navigateTo(prev);
+  } else if (currentUser?.rol === 'supervisor') {
+    navigateTo('supervisor');
+  } else {
+    navigateTo('list');
   }
 }
 
@@ -981,8 +1395,13 @@ function navigateTo(screen) {
    REPORT LIST
    ═══════════════════════════════════════════════════════ */
 async function loadReportList() {
-  const reports = await dbGetAll('reportes');
+  const allReports = await dbGetAll('reportes');
   const container = document.getElementById('reportList');
+
+  // Capataz solo ve sus propios reportes
+  const reports = currentUser
+    ? allReports.filter(r => r.capataz_id === currentUser.usuario_id)
+    : allReports;
 
   if (reports.length === 0) {
     container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:40px 0;">No hay reportes aún. Crea uno nuevo.</p>';
@@ -992,8 +1411,13 @@ async function loadReportList() {
   reports.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
 
   container.innerHTML = reports.map(r => {
-    const statusClass = r.status === 'sincronizado' ? 'synced' : r.status === 'pendiente' ? 'pending' : 'draft';
-    const statusLabel = r.status === 'sincronizado' ? 'Sincronizado' : r.status === 'pendiente' ? 'Pendiente' : 'Borrador';
+    const statusMap = {
+      sincronizado: { cls: 'synced', label: 'Sincronizado' },
+      pendiente: { cls: 'pending', label: 'Pendiente' },
+      aprobado: { cls: 'approved', label: 'Aprobado' },
+      borrador: { cls: 'draft', label: 'Borrador' },
+    };
+    const st = statusMap[r.status] || { cls: 'draft', label: r.status };
     return `
       <div class="report-card" onclick="editReport('${r.reporte_id}')">
         <div class="rc-left">
@@ -1001,7 +1425,7 @@ async function loadReportList() {
           <div class="rc-meta">${r.fecha} · ${r.trabajadores?.length || 0} trabajadores · HH: ${r.hh_total || 0}</div>
         </div>
         <div class="rc-right">
-          <span class="rc-status ${statusClass}">${statusLabel}</span>
+          <span class="rc-status ${st.cls}">${st.label}</span>
           <span style="color:var(--text-muted)">→</span>
         </div>
       </div>`;
@@ -1293,6 +1717,9 @@ async function saveReport(status) {
   let totalHH = 0, totalIR = 0;
   rows.forEach(r => { totalHH += r.hh_tn + r.hh_st; totalIR += r.hh_ir; });
 
+  // Obtener reporte existente para preservar datos
+  const existingReport = await dbGet('reportes', currentReportId);
+
   const report = {
     reporte_id: currentReportId,
     contrato_id,
@@ -1307,7 +1734,10 @@ async function saveReport(status) {
     hh_ir_total: totalIR,
     trabajadores: rows,
     status,
-    created_at: new Date().toISOString(),
+    capataz_id: existingReport?.capataz_id || currentUser?.usuario_id || '',
+    capataz_nombre: existingReport?.capataz_nombre || currentUser?.nombre || '',
+    supervisor_id: existingReport?.supervisor_id || currentUser?.supervisor_id || '',
+    created_at: existingReport?.created_at || new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
 
@@ -1326,7 +1756,187 @@ async function saveReport(status) {
   }
 
   showToast(status === 'pendiente' ? 'Reporte guardado y en cola de envío' : 'Borrador guardado', 'success');
-  navigateTo('list');
+
+  // Volver a la vista correcta según el rol
+  if (navigationHistory.length > 0) {
+    const prev = navigationHistory.pop();
+    navigateTo(prev);
+  } else if (currentUser?.rol === 'supervisor') {
+    navigateTo('supervisor');
+  } else {
+    navigateTo('list');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   SUPERVISOR FUNCTIONS
+   ═══════════════════════════════════════════════════════ */
+async function loadSupervisorReports() {
+  if (!currentUser || currentUser.rol !== 'supervisor') return;
+
+  // Cargar capataces de este supervisor para el filtro
+  const allUsers = await dbGetAll('usuarios');
+  const myCapataces = allUsers.filter(u => u.rol === 'capataz' && u.supervisor_id === currentUser.usuario_id);
+
+  const filterSel = document.getElementById('supFilterCapataz');
+  const currentFilter = filterSel.value;
+  filterSel.innerHTML = '<option value="">Todos los capataces</option>' +
+    myCapataces.map(c => `<option value="${c.usuario_id}" ${c.usuario_id === currentFilter ? 'selected' : ''}>${c.nombre}</option>`).join('');
+
+  // Obtener reportes de capataces a cargo
+  const capatazIds = myCapataces.map(c => c.usuario_id);
+  const allReports = await dbGetAll('reportes');
+  let reports = allReports.filter(r => capatazIds.includes(r.capataz_id));
+
+  // Filtrar por capataz seleccionado
+  const filterCapataz = document.getElementById('supFilterCapataz').value;
+  if (filterCapataz) {
+    reports = reports.filter(r => r.capataz_id === filterCapataz);
+  }
+
+  // Filtrar por estado
+  const filterStatus = document.getElementById('supFilterStatus').value;
+  if (filterStatus) {
+    reports = reports.filter(r => r.status === filterStatus);
+  }
+
+  reports.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+  const container = document.getElementById('supReportList');
+
+  if (reports.length === 0) {
+    container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:40px 0;">No hay reportes de tus capataces.</p>';
+    return;
+  }
+
+  container.innerHTML = reports.map(r => {
+    const statusMap = {
+      pendiente: { cls: 'sent', label: 'Pendiente' },
+      aprobado: { cls: 'approved', label: 'Aprobado' },
+      borrador: { cls: 'draft', label: 'Borrador' },
+      sincronizado: { cls: 'synced', label: 'Sincronizado' },
+    };
+    const st = statusMap[r.status] || { cls: 'draft', label: r.status };
+    const showApprove = r.status === 'pendiente';
+
+    return `
+      <div class="report-card" style="cursor:default">
+        <div class="rc-left">
+          <div class="rc-capataz">Capataz: ${r.capataz_nombre || '–'}</div>
+          <div class="rc-title">${r.nro_reporte} – ${r.contrato_nombre || r.contrato_id}</div>
+          <div class="rc-meta">${r.fecha} · ${r.trabajadores?.length || 0} trabajadores · HH: ${r.hh_total || 0}</div>
+        </div>
+        <div class="rc-right">
+          <span class="rc-status ${st.cls}">${st.label}</span>
+          <div class="rc-actions">
+            <button class="btn-sm btn-view" onclick="supViewReport('${r.reporte_id}')">Ver</button>
+            <button class="btn-sm btn-edit" onclick="supOpenEdit('${r.reporte_id}')">Editar</button>
+            ${showApprove ? `<button class="btn-sm btn-approve" onclick="supApproveFromList('${r.reporte_id}')">Aprobar</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function supViewReport(reportId) {
+  const report = await dbGet('reportes', reportId);
+  if (!report) return;
+
+  currentSupViewReportId = reportId;
+  navigationHistory.push('supervisor');
+
+  document.getElementById('svInfoCapataz').textContent = report.capataz_nombre || '–';
+  document.getElementById('svInfoProyecto').textContent = report.proyecto_id || '–';
+  document.getElementById('svInfoContrato').textContent = report.contrato_nombre || report.contrato_id;
+  document.getElementById('svInfoFecha').textContent = report.fecha;
+  document.getElementById('svInfoNro').textContent = report.nro_reporte;
+
+  // Info del contrato
+  if (report.contrato_id) {
+    const contrato = await dbGet('contratos', report.contrato_id);
+    if (contrato) {
+      document.getElementById('svInfoContratista').textContent = contrato.contratista_nombre || '–';
+      const proyecto = await dbGet('proyectos', contrato.proyecto_id);
+      if (proyecto) document.getElementById('svInfoProyecto').textContent = proyecto.nombre;
+    }
+  }
+
+  document.getElementById('svHoraInicio').textContent = report.hora_inicio || '–';
+  document.getElementById('svHoraCierre').textContent = report.hora_cierre || '–';
+  document.getElementById('svHorasTN').textContent = (report.horas_tn || 0).toFixed(1) + ' hrs';
+  document.getElementById('svHHTotal').textContent = report.hh_total || 0;
+  document.getElementById('svHHIR').textContent = report.hh_ir_total || 0;
+
+  // Workers table
+  const tbody = document.getElementById('svWorkersBody');
+  if (report.trabajadores && report.trabajadores.length > 0) {
+    tbody.innerHTML = report.trabajadores.map(w => `
+      <tr>
+        <td class="col-rol" style="font-family:var(--mono);font-size:0.8rem;color:var(--text-secondary)">${w.rut || '–'}</td>
+        <td>${w.nombre || '–'}</td>
+        <td>${w.cargo_nombre || '–'}</td>
+        <td>${w.centro_costo_nombre || '–'}</td>
+        <td class="col-hh" style="text-align:center;font-family:var(--mono)">${w.hh_tn || 0}</td>
+        <td class="col-hh" style="text-align:center;font-family:var(--mono)">${w.hh_st || 0}</td>
+        <td class="col-hh" style="text-align:center;font-family:var(--mono)">${w.hh_ir || 0}</td>
+        <td>${w.tipo_ir_nombre || '–'}</td>
+        <td style="font-size:0.8rem;color:var(--text-muted)">${w.observacion || '–'}</td>
+      </tr>
+    `).join('');
+  } else {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:20px">Sin trabajadores registrados</td></tr>';
+  }
+
+  // Show/hide approve button
+  const btnApprove = document.getElementById('svBtnApprove');
+  btnApprove.style.display = report.status === 'pendiente' ? 'inline-flex' : 'none';
+
+  document.getElementById('supViewSubtitle').textContent =
+    report.status === 'aprobado' ? 'Vista Supervisor – Aprobado' : 'Vista Supervisor – Solo lectura';
+
+  navigateTo('supview');
+}
+
+async function supApproveReport() {
+  if (!currentSupViewReportId) return;
+  const report = await dbGet('reportes', currentSupViewReportId);
+  if (!report) return;
+
+  report.status = 'aprobado';
+  report.aprobado_por = currentUser.usuario_id;
+  report.aprobado_nombre = currentUser.nombre;
+  report.aprobado_at = new Date().toISOString();
+  report.updated_at = new Date().toISOString();
+  await dbPut('reportes', report);
+
+  showToast('Reporte aprobado exitosamente', 'success');
+  goBack();
+}
+
+async function supApproveFromList(reportId) {
+  const report = await dbGet('reportes', reportId);
+  if (!report) return;
+
+  report.status = 'aprobado';
+  report.aprobado_por = currentUser.usuario_id;
+  report.aprobado_nombre = currentUser.nombre;
+  report.aprobado_at = new Date().toISOString();
+  report.updated_at = new Date().toISOString();
+  await dbPut('reportes', report);
+
+  showToast('Reporte aprobado exitosamente', 'success');
+  loadSupervisorReports();
+}
+
+async function supOpenEdit(reportId) {
+  navigationHistory.push('supervisor');
+  await editReport(reportId);
+}
+
+function supEditReport() {
+  if (!currentSupViewReportId) return;
+  navigationHistory.push('supview');
+  editReport(currentSupViewReportId);
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1447,9 +2057,18 @@ async function init() {
   try {
     await openDB();
     await seedDemoData();
-    await loadReportList();
-    await updateSyncBadge();
     updateOnlineStatus();
+
+    // Restaurar sesión si existe
+    const hasSession = await restoreSession();
+    if (hasSession) {
+      enterApp();
+    } else {
+      // Mostrar login
+      navigateTo('login');
+    }
+
+    await updateSyncBadge();
 
     // Register service worker
     if ('serviceWorker' in navigator) {
